@@ -19,9 +19,9 @@ const DashboardLayout = ({ children }) => {
   useEffect(() => {
     let intervalId;
     const fetchNotifications = async () => {
-      if (user && user.role === 'admin') {
+      if (user) {
         try {
-          const response = await api.get('/admin/notifications');
+          const response = await api.get('/notifications');
           setNotifications(response.data.data || []);
         } catch (error) {
           console.error("Failed to fetch notifications", error);
@@ -31,7 +31,7 @@ const DashboardLayout = ({ children }) => {
 
     fetchNotifications();
 
-    if (user && user.role === 'admin') {
+    if (user) {
       intervalId = setInterval(fetchNotifications, 30000); // 30 seconds
     }
 
@@ -55,9 +55,9 @@ const DashboardLayout = ({ children }) => {
   };
 
   const markAllAsRead = async () => {
-    if (user && user.role === 'admin') {
+    if (user) {
       try {
-        await api.post('/admin/notifications/read');
+        await api.post('/notifications/read');
         setNotifications([]);
         setShowNotifications(false);
       } catch (error) {

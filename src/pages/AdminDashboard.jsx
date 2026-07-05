@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import api from '../services/api';
-import { FiUsers, FiAward, FiStar, FiActivity, FiTrash2, FiShield, FiTrendingUp } from 'react-icons/fi';
+import { FiUsers, FiAward, FiStar, FiActivity, FiTrash2, FiShield, FiTrendingUp, FiSend } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../context/AuthContext';
 
@@ -8,6 +8,8 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState({ total_users: 0, total_xp: 0, total_modules: 0, active_streaks: 0 });
   const [loading, setLoading] = useState(true);
+  const [announcementText, setAnnouncementText] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
   const { user: currentUser } = useContext(AuthContext);
 
@@ -54,6 +56,23 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleSendAnnouncement = async () => {
+    if (!announcementText.trim()) return;
+    
+    if (window.confirm("Broadcast this announcement to ALL users?")) {
+      setIsSending(true);
+      try {
+        await api.post('/admin/announcements', { message: announcementText });
+        toast.success("Announcement broadcast successfully!");
+        setAnnouncementText("");
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to broadcast announcement");
+      } finally {
+        setIsSending(false);
+      }
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto py-8 px-6">
       <div className="mb-10">
@@ -92,6 +111,33 @@ const AdminDashboard = () => {
               <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-lg"><FiTrendingUp className="text-xl" /></div>
             </div>
             <p className="text-3xl font-black text-slate-800 dark:text-white">{stats.active_streaks}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Broadcast Announcement Section */}
+      {!loading && (
+        <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg mb-10">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <FiSend className="text-blue-500" /> Broadcast Announcement
+          </h2>
+          <div className="flex flex-col gap-4">
+            <textarea
+              className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"
+              rows="3"
+              placeholder="Type a message to instantly notify all users..."
+              value={announcementText}
+              onChange={(e) => setAnnouncementText(e.target.value)}
+            ></textarea>
+            <div className="flex justify-end">
+              <button
+                onClick={handleSendAnnouncement}
+                disabled={!announcementText.trim() || isSending}
+                className="bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-bold py-2 px-6 rounded-xl transition-all shadow-md hover:shadow-cyan-500/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isSending ? "Broadcasting..." : "Send to All Users"}
+              </button>
+            </div>
           </div>
         </div>
       )}
