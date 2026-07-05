@@ -38,16 +38,20 @@ const DashboardLayout = ({ children }) => {
     }
   };
 
-  const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: <FiGrid /> },
-    { name: 'Skills', path: '/skills', icon: <FiBookOpen /> },
-    { name: 'Projects', path: '/projects', icon: <FiBriefcase /> },
-    { name: 'Leaderboard', path: '/leaderboard', icon: <FiAward /> },
-    { name: 'Settings', path: '/settings', icon: <FiSettings /> },
-  ];
-
+  let navItems = [];
   if (user && user.role === 'admin') {
-    navItems.push({ name: 'Admin Panel', path: '/admin', icon: <FiShield /> });
+    navItems = [
+      { name: 'Admin Panel', path: '/admin', icon: <FiShield /> },
+      { name: 'Settings', path: '/settings', icon: <FiSettings /> }
+    ];
+  } else {
+    navItems = [
+      { name: 'Dashboard', path: '/dashboard', icon: <FiGrid /> },
+      { name: 'Skills', path: '/skills', icon: <FiBookOpen /> },
+      { name: 'Projects', path: '/projects', icon: <FiBriefcase /> },
+      { name: 'Leaderboard', path: '/leaderboard', icon: <FiAward /> },
+      { name: 'Settings', path: '/settings', icon: <FiSettings /> },
+    ];
   }
 
   return (

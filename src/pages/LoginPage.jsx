@@ -24,7 +24,11 @@ const LoginPage = () => {
       const data = response.data.data || response.data;
       login(data.user, data.access_token, data.refresh_token);
       toast.success("Welcome back!");
-      navigate('/dashboard');
+      if (data.user?.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Invalid email or password.');
     } finally {
@@ -39,7 +43,11 @@ const LoginPage = () => {
         const data = res.data.data || res.data;
         login(data.user, data.access_token, data.refresh_token);
         toast.success("Successfully logged in with Google!");
-        navigate('/dashboard');
+        if (data.user?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/dashboard');
+        }
       } catch (error) {
         toast.error("Google authentication failed.");
       }

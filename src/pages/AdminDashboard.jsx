@@ -1,24 +1,56 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import api from '../services/api';
-import { FiUsers, FiAward, FiStar, FiActivity } from 'react-icons/fi';
+import { FiUsers, FiAward, FiStar, FiActivity, FiTrash2, FiShield } from 'react-icons/fi';
+import { toast } from 'react-toastify';
+import { AuthContext } from '../context/AuthContext';
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const { user: currentUser } = useContext(AuthContext);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await api.get('/admin/users');
+      setUsers(response.data.data || []);
+    } catch (error) {
+      console.error("Failed to fetch users", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await api.get('/admin/users');
-        setUsers(response.data.data || []);
-      } catch (error) {
-        console.error("Failed to fetch users", error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchUsers();
   }, []);
+
+  const handleDeleteUser = async (userId) => {
+    if (window.confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
+      try {
+        await api.delete(`/admin/users/${userId}`);
+        toast.success("User deleted successfully");
+        fetchUsers();
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to delete user");
+      }
+    }
+  };
+
+  const handlePromoteUser = async (userId, currentRole) => {
+    const newRole = currentRole === 'admin' ? 'student' : 'admin';
+    const action = newRole === 'admin' ? 'promote to admin' : 'demote to student';
+    
+    if (window.confirm(`Are you sure you want to ${action} this user?`)) {
+      try {
+        await api.put(`/admin/users/${userId}/role`, { role: newRole });
+        toast.success(`User role updated to ${newRole}`);
+        fetchUsers();
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to update role");
+      }
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto py-8 px-6">
@@ -42,6 +74,7 @@ const AdminDashboard = () => {
                   <th className="p-4 font-semibold border-b border-slate-200 dark:border-slate-700">Level & XP</th>
                   <th className="p-4 font-semibold border-b border-slate-200 dark:border-slate-700">Modules Completed</th>
                   <th className="p-4 font-semibold border-b border-slate-200 dark:border-slate-700">Streak</th>
+                  <th className="p-4 font-semibold border-b border-slate-200 dark:border-slate-700">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
@@ -80,6 +113,26 @@ const AdminDashboard = () => {
                       <div className="flex items-center gap-2">
                         <FiActivity className="text-orange-500" />
                         <span className="font-semibold text-slate-700 dark:text-slate-300">{u.current_streak || 0} days</span>
+                      </div>
+                    </td>
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <button 
+                          onClick={() => handlePromoteUser(u._id, u.role)}
+                          disabled={u._id === currentUser?.id}
+                          title={u.role === 'admin' ? "Demote to Student" : "Promote to Admin"}
+                          className={`p-2 rounded-lg transition-colors ${u._id === currentUser?.id ? 'opacity-30 cursor-not-allowed' : 'hover:bg-purple-100 text-purple-600 dark:hover:bg-purple-500/20 dark:text-purple-400'}`}
+                        >
+                          <FiShield />
+                        </button>
+                        <button 
+                          onClick={() => handleDeleteUser(u._id)}
+                          disabled={u._id === currentUser?.id}
+                          title="Delete User"
+                          className={`p-2 rounded-lg transition-colors ${u._id === currentUser?.id ? 'opacity-30 cursor-not-allowed' : 'hover:bg-red-100 text-red-600 dark:hover:bg-red-500/20 dark:text-red-400'}`}
+                        >
+                          <FiTrash2 />
+                        </button>
                       </div>
                     </td>
                   </tr>
