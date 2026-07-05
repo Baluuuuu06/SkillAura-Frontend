@@ -16,11 +16,11 @@ const RoadmapPage = () => {
     const fetchRoadmap = async () => {
       try {
         const response = await api.get(`/roadmap/${encodeURIComponent(skillName)}`);
-        setRoadmap(response.data);
+        setRoadmap(response.data.data || null);
         
         // Fetch completed modules
         const progressResponse = await api.get(`/progress/roadmap/${encodeURIComponent(skillName)}`);
-        const completed = progressResponse.data.completed_modules;
+        const completed = progressResponse.data.data?.completed_modules || [];
         
         // Convert array to object map for easy state management
         const completedMap = {};
@@ -49,11 +49,13 @@ const RoadmapPage = () => {
         module_index: index
       });
       
-      if (res.data.gamification && res.data.gamification.leveled_up) {
+      const gamification = res.data.data?.gamification;
+      
+      if (gamification && gamification.leveled_up) {
         confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
-        toast.success(`🎉 Level Up! You are now Level ${res.data.gamification.level}`);
-      } else if (res.data.gamification && res.data.gamification.xp_earned > 0) {
-        toast.success(`+${res.data.gamification.xp_earned} XP earned!`);
+        toast.success(`🎉 Level Up! You are now Level ${gamification.level}`);
+      } else if (gamification && gamification.xp_earned > 0) {
+        toast.success(`+${gamification.xp_earned} XP earned!`);
       }
     } catch (error) {
       console.error("Failed to mark as completed", error);
