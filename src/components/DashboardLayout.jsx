@@ -79,6 +79,7 @@ const DashboardLayout = ({ children }) => {
   if (user && user.role === 'admin') {
     navItems = [
       { name: 'Admin Panel', path: '/admin', icon: <FiShield /> },
+      { name: 'Manage Content', path: '/admin/content', icon: <FiBookOpen /> },
       { name: 'Settings', path: '/settings', icon: <FiSettings /> }
     ];
   } else {
@@ -152,17 +153,21 @@ const DashboardLayout = ({ children }) => {
         
         {/* Top Navbar */}
         <header className="h-20 flex items-center justify-between px-8 border-b border-slate-200 dark:border-slate-800/50 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 z-10">
-          <div className="flex items-center bg-slate-100 dark:bg-slate-800/50 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 w-96 focus-within:border-blue-500 transition-colors">
-            <FiSearch className="text-slate-400 mr-3" />
-            <input 
-              type="text" 
-              placeholder="Search skills, projects..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={handleSearch}
-              className="bg-transparent border-none outline-none text-sm w-full text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
-            />
-          </div>
+          {(!user || user.role !== 'admin') ? (
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800/50 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 w-96 focus-within:border-blue-500 transition-colors">
+              <FiSearch className="text-slate-400 mr-3" />
+              <input 
+                type="text" 
+                placeholder="Search skills, projects..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearch}
+                className="bg-transparent border-none outline-none text-sm w-full text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500"
+              />
+            </div>
+          ) : (
+            <div></div> /* Empty div to maintain flex-between spacing */
+          )}
           <div className="flex items-center space-x-6">
             <button 
               onClick={toggleTheme} 

@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import api from '../services/api';
-import { FiUsers, FiAward, FiStar, FiActivity, FiTrash2, FiShield } from 'react-icons/fi';
+import { FiUsers, FiAward, FiStar, FiActivity, FiTrash2, FiShield, FiTrendingUp } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../context/AuthContext';
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
+  const [stats, setStats] = useState({ total_users: 0, total_xp: 0, total_modules: 0, active_streaks: 0 });
   const [loading, setLoading] = useState(true);
 
   const { user: currentUser } = useContext(AuthContext);
@@ -13,7 +14,8 @@ const AdminDashboard = () => {
   const fetchUsers = async () => {
     try {
       const response = await api.get('/admin/users');
-      setUsers(response.data.data || []);
+      setUsers(response.data.data.users || []);
+      setStats(response.data.data.stats || { total_users: 0, total_xp: 0, total_modules: 0, active_streaks: 0 });
     } catch (error) {
       console.error("Failed to fetch users", error);
     } finally {
@@ -60,6 +62,39 @@ const AdminDashboard = () => {
         </h1>
         <p className="text-slate-500 dark:text-slate-400 text-lg">Monitor student progress and platform engagement.</p>
       </div>
+
+      {!loading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-500 dark:text-slate-400">Total Users</h3>
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg"><FiUsers className="text-xl" /></div>
+            </div>
+            <p className="text-3xl font-black text-slate-800 dark:text-white">{stats.total_users}</p>
+          </div>
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-500 dark:text-slate-400">Platform XP</h3>
+              <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-lg"><FiStar className="text-xl" /></div>
+            </div>
+            <p className="text-3xl font-black text-slate-800 dark:text-white">{stats.total_xp.toLocaleString()}</p>
+          </div>
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-500 dark:text-slate-400">Modules Completed</h3>
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-lg"><FiAward className="text-xl" /></div>
+            </div>
+            <p className="text-3xl font-black text-slate-800 dark:text-white">{stats.total_modules.toLocaleString()}</p>
+          </div>
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-slate-500 dark:text-slate-400">Active Streaks</h3>
+              <div className="p-2 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-lg"><FiTrendingUp className="text-xl" /></div>
+            </div>
+            <p className="text-3xl font-black text-slate-800 dark:text-white">{stats.active_streaks}</p>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center items-center py-20 text-slate-400 animate-pulse">Loading platform data...</div>
