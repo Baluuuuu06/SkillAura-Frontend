@@ -5,6 +5,8 @@ import { FiGrid, FiBookOpen, FiBriefcase, FiSettings, FiLogOut, FiMoon, FiSun, F
 import { ThemeContext } from '../context/ThemeContext';
 import ChatBot from './ChatBot';
 
+import api from '../services/api';
+
 const DashboardLayout = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -12,11 +14,31 @@ const DashboardLayout = ({ children }) => {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user')));
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: "Welcome to SkillAura!", time: "Just now" },
-    { id: 2, text: "Your profile is 80% complete.", time: "2h ago" },
-    { id: 3, text: "New React course available.", time: "1d ago" }
-  ]);
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    let intervalId;
+    const fetchNotifications = async () => {
+      if (user && user.role === 'admin') {
+        try {
+          const response = await api.get('/admin/notifications');
+          setNotifications(response.data.data || []);
+        } catch (error) {
+          console.error("Failed to fetch notifications", error);
+        }
+      }
+    };
+
+    fetchNotifications();
+
+    if (user && user.role === 'admin') {
+      intervalId = setInterval(fetchNotifications, 30000); // 30 seconds
+    }
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [user]);
 
   useEffect(() => {
     const handleStorageChange = () => {
@@ -30,6 +52,21 @@ const DashboardLayout = ({ children }) => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login');
+  };
+
+  const markAllAsRead = async () => {
+    if (user && user.role === 'admin') {
+      try {
+        await api.post('/admin/notifications/read');
+        setNotifications([]);
+        setShowNotifications(false);
+      } catch (error) {
+        console.error("Failed to mark as read", error);
+      }
+    } else {
+      setNotifications([]);
+      setShowNotifications(false);
+    }
   };
 
   const handleSearch = (e) => {
@@ -167,7 +204,7 @@ const DashboardLayout = ({ children }) => {
                         </div>
                       ) : (
                         notifications.map(notif => (
-                          <div key={notif.id} className="p-4 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer group">
+                          <div key={notif._id || notif.id} className="p-4 border-b border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer group">
                             <p className="text-sm text-slate-700 dark:text-slate-300 mb-1 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{notif.text}</p>
                             <span className="text-xs text-slate-400 dark:text-slate-500">{notif.time}</span>
                           </div>
@@ -176,7 +213,7 @@ const DashboardLayout = ({ children }) => {
                     </div>
                     {notifications.length > 0 && (
                       <div 
-                        onClick={() => setNotifications([])}
+                        onClick={markAllAsRead}
                         className="p-3 text-center bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer text-sm font-medium text-blue-600 dark:text-blue-400"
                       >
                         Mark all as read
