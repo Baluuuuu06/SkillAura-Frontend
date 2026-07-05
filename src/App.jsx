@@ -9,7 +9,6 @@ import SkillsPage from './pages/SkillsPage';
 import RoadmapPage from './pages/RoadmapPage';
 import ProjectsPage from './pages/ProjectsPage';
 import QuizPage from './pages/QuizPage';
-import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import AdminDashboard from './pages/AdminDashboard';
