@@ -101,12 +101,12 @@ const Dashboard = () => {
       try {
         const [dashRes, analyticsRes, achRes] = await Promise.all([
           api.get('/dashboard'),
-          api.get('/analytics').catch(err => { console.warn(err); return {data: null}; }),
-          api.get('/achievements').catch(err => { console.warn(err); return {data: {achievements: []}}; })
+          api.get('/analytics').catch(err => { console.warn(err); return {data: { data: null }}; }),
+          api.get('/achievements').catch(err => { console.warn(err); return {data: { data: { achievements: [] } }}; })
         ]);
-        setData(dashRes.data);
-        setAnalytics(analyticsRes.data);
-        setAchievements(achRes.data.achievements);
+        setData(dashRes.data.data || dashRes.data);
+        setAnalytics(analyticsRes.data.data || analyticsRes.data);
+        setAchievements((achRes.data.data && achRes.data.data.achievements) || achRes.data.achievements || []);
       } catch (error) {
         console.error("Failed to fetch dashboard data", error);
       } finally {
