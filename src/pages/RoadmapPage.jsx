@@ -89,8 +89,8 @@ const RoadmapPage = () => {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="flex items-start space-x-6"
               >
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-2 mt-1 shrink-0 transition-colors ${
-                  completedModules[index] ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' : 'bg-slate-800 text-blue-400 border-slate-700'
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold border-2 mt-1 shrink-0 relative z-10 transition-colors ${
+                  completedModules[index] ? 'bg-white dark:bg-slate-900 text-emerald-500 border-emerald-500' : 'bg-white dark:bg-slate-900 text-slate-400 dark:text-slate-500 border-slate-300 dark:border-slate-700'
                 }`}>
                   {completedModules[index] ? <FiCheck size={20} /> : index + 1}
                 </div>
