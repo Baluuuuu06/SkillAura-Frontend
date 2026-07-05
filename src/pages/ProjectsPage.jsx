@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import api from '../services/api';
 
 const ProjectsPage = () => {
@@ -23,6 +24,17 @@ const ProjectsPage = () => {
     };
     fetchProjects();
   }, []);
+
+  const handleViewRequirements = (project) => {
+    if (project.github_reference && project.github_reference !== '#') {
+      window.open(project.github_reference, '_blank');
+    } else {
+      toast.info(`Guidance: Build "${project.title}" in your local environment, commit your code to GitHub, and add the repository link to your profile to showcase your skills!`, {
+        position: "top-center",
+        autoClose: 5000,
+      });
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -68,14 +80,12 @@ const ProjectsPage = () => {
                   ))}
                 </div>
 
-                <a 
-                  href={project.github_reference}
-                  target="_blank"
-                  rel="noreferrer"
+                <button 
+                  onClick={() => handleViewRequirements(project)}
                   className="w-full text-center py-3.5 bg-slate-800 hover:bg-blue-600 text-white rounded-xl font-semibold transition-all duration-300 border border-slate-700 hover:border-blue-500 shadow-lg"
                 >
                   View Requirements
-                </a>
+                </button>
               </motion.div>
             ))}
           </div>
