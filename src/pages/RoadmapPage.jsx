@@ -65,12 +65,12 @@ const RoadmapPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen py-8">
+      <div className="max-w-4xl mx-auto px-6">
         <h1 className="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600">
           {skillName} Roadmap
         </h1>
-        <p className="text-slate-400 mb-10">Follow this step-by-step path to master the skill.</p>
+        <p className="text-slate-600 dark:text-slate-400 mb-10">Follow this step-by-step path to master the skill.</p>
 
         {loading ? (
           <p className="text-slate-400">Loading roadmap...</p>
@@ -98,17 +98,17 @@ const RoadmapPage = () => {
                   completedModules[index] ? 'border-emerald-500/30 shadow-emerald-500/10 shadow-lg' : 'border-transparent'
                 }`}>
                   <div className="flex justify-between items-center mb-2">
-                    <h3 className={`text-xl font-bold ${completedModules[index] ? 'text-emerald-400' : 'text-white'}`}>{module.title}</h3>
-                    <span className="text-xs bg-slate-800 px-3 py-1 rounded-full text-cyan-400">
+                    <h3 className={`text-xl font-bold ${completedModules[index] ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>{module.title}</h3>
+                    <span className="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-cyan-600 dark:text-cyan-400 font-semibold">
                       {module.estimated_time}
                     </span>
                   </div>
-                  <p className="text-slate-400 mb-4">{module.description}</p>
+                  <p className="text-slate-600 dark:text-slate-400 mb-4">{module.description}</p>
                   
                   {module.project && (
                     <div className="mb-4">
-                      <span className="text-sm font-semibold text-slate-300">Project: </span>
-                      <span className="text-sm text-blue-400">{module.project}</span>
+                      <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Project: </span>
+                      <span className="text-sm text-blue-600 dark:text-blue-400 font-medium">{module.project}</span>
                     </div>
                   )}
                   
@@ -129,7 +129,7 @@ const RoadmapPage = () => {
                         href={module.resources[0]} 
                         target="_blank" 
                         rel="noreferrer"
-                        className="px-4 py-2 border border-slate-700 hover:bg-slate-800 rounded-lg text-sm font-semibold transition text-slate-300"
+                        className="px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition text-slate-700 dark:text-slate-300"
                       >
                         View Resource
                       </a>
