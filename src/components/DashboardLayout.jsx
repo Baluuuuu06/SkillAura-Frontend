@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiGrid, FiBookOpen, FiBriefcase, FiSettings, FiLogOut, FiMoon, FiSun, FiMessageSquare, FiAward, FiSearch, FiBell, FiCheckSquare } from 'react-icons/fi';
+import { FiGrid, FiBookOpen, FiBriefcase, FiSettings, FiLogOut, FiMoon, FiSun, FiMessageSquare, FiAward, FiSearch, FiBell, FiCheckSquare, FiShield } from 'react-icons/fi';
 import { ThemeContext } from '../context/ThemeContext';
 import ChatBot from './ChatBot';
 
@@ -45,6 +45,10 @@ const DashboardLayout = ({ children }) => {
     { name: 'Leaderboard', path: '/leaderboard', icon: <FiAward /> },
     { name: 'Settings', path: '/settings', icon: <FiSettings /> },
   ];
+
+  if (user && user.role === 'admin') {
+    navItems.push({ name: 'Admin Panel', path: '/admin', icon: <FiShield /> });
+  }
 
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-300 font-sans overflow-hidden transition-colors duration-300">
